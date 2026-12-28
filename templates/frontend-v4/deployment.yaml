@@ -21,7 +21,7 @@ spec:
         runAsUser: 1001
       containers:
       - name: blog
-        image: ghcr.io/educates/lab-k8s-fundamentals-frontend:2.0
+        image: ghcr.io/alarmdev/kloudkode-lab-k8s-fundamentals-frontend:1.0.0
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -34,6 +34,11 @@ spec:
         ports:
         - containerPort: 8080
         env:
+        - name: DJANGO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              key: django-secret-key
+              name: blog-credentials
         - name: DATABASE_HOST
           value: blog-db
         - name: DATABASE_USER

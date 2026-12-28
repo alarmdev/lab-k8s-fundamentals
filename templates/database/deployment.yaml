@@ -20,11 +20,11 @@ spec:
         app: blog-db
     spec:
       securityContext:
-        runAsUser: 26
-        fsGroup: 26
+        runAsUser: 70
+        fsGroup: 70
       containers:
       - name: postgresql
-        image: centos/postgresql-96-centos7:latest
+        image: postgres:16-alpine
         imagePullPolicy: IfNotPresent
         securityContext:
           allowPrivilegeEscalation: false
@@ -42,17 +42,19 @@ spec:
         - containerPort: 5432
           protocol: TCP
         env:
-        - name: POSTGRESQL_USER
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        - name: POSTGRES_USER
           valueFrom:
             secretKeyRef:
               key: database-user
               name: blog-credentials
-        - name: POSTGRESQL_PASSWORD
+        - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
               key: database-password
               name: blog-credentials
-        - name: POSTGRESQL_DATABASE
+        - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
               key: database-name
@@ -60,19 +62,26 @@ spec:
         livenessProbe:
           exec:
             command:
-            - "/usr/libexec/check-container"
-            - "--live"
+            - pg_isready
+            - -U
+            - blog
+            - -d
+            - blog
           initialDelaySeconds: 120
           timeoutSeconds: 10
         readinessProbe:
           exec:
             command:
-            - "/usr/libexec/check-container"
+            - pg_isready
+            - -U
+            - blog
+            - -d
+            - blog
           initialDelaySeconds: 5
           timeoutSeconds: 1
         volumeMounts:
         - name: data
-          mountPath: "/var/lib/pgsql/data"
+          mountPath: "/var/lib/postgresql/data"
       volumes:
       - name: data
         persistentVolumeClaim:

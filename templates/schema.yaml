@@ -4,3 +4,5 @@
 SESSION_NAMESPACE: "workshop"
 INGRESS_DOMAIN: "educates-local-dev.xyz"
 POLICY_ENGINE: "none"
+DATABASE_PASSWORD: ""
+DJANGO_SECRET_KEY: ""

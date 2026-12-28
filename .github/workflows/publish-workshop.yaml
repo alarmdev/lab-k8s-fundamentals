@@ -1,22 +1,54 @@
-name: Publish Workshop
-
+name: Publish KloudKode workshop 1.0.0
 on:
-  push:
-    tags:
-      - "[0-9]+.[0-9]+"
-      - "[0-9]+.[0-9]+-alpha.[0-9]+"
-      - "[0-9]+.[0-9]+-beta.[0-9]+"
-      - "[0-9]+.[0-9]+-rc.[0-9]+"
-
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+env:
+  FRONTEND_IMAGE: ghcr.io/alarmdev/kloudkode-lab-k8s-fundamentals-frontend:1.0.0
 jobs:
-  publish-workshop:
+  publish:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Create release
-        uses: vmware-tanzu-labs/educates-github-actions/publish-workshop@main
+      - uses: actions/checkout@v4
+      - name: Build and verify frontend
+        run: |
+          docker build -t "$FRONTEND_IMAGE" projects/frontend
+          docker run --rm "$FRONTEND_IMAGE" python manage.py check
+          docker run --rm "$FRONTEND_IMAGE" python manage.py test
+      - name: Verify PostgreSQL workflow
+        run: |
+          docker network create kk-ci
+          docker run -d --network kk-ci --name kk-db -e POSTGRES_USER=blog -e POSTGRES_PASSWORD=ci-only-password -e POSTGRES_DB=blog postgres:16-alpine
+          trap 'docker rm -f kk-app kk-db 2>/dev/null || true; docker network rm kk-ci || true' EXIT
+          docker run -d --name kk-app --network kk-ci -p 127.0.0.1:18080:8080 \
+            -e DATABASE_HOST=kk-db -e DATABASE_USER=blog -e DATABASE_PASSWORD=ci-only-password \
+            -e DATABASE_NAME=blog -e DJANGO_SECRET_KEY=ci-only-throwaway "$FRONTEND_IMAGE"
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:18080/ | grep -q 'Welcome to KloudKode'; then exit 0; fi
+            sleep 2
+          done
+          docker logs kk-app
+          exit 1
+      - name: Login and publish frontend
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$FRONTEND_IMAGE"
+      - name: Install verified Educates CLI 3.4.0
+        run: |
+          curl -fsSL https://github.com/educates/educates-training-platform/releases/download/3.4.0/educates-linux-amd64 -o /tmp/educates
+          echo '7a6d012fa38a92060e9329e4a67b61ab86a80460384eb2d49fed57199e2082db  /tmp/educates' | sha256sum -c -
+          sudo install -m 0755 /tmp/educates /usr/local/bin/educates
+      - name: Publish OCI workshop files and export manifests
+        run: |
+          mkdir -p published
+          educates publish-workshop --image-repository ghcr.io/alarmdev --workshop-version 1.0.0 --export-workshop published/workshop.yaml
+          cp resources/trainingportal.yaml published/trainingportal.yaml
+          grep -F 'ghcr.io/alarmdev/kloudkode-lab-k8s-fundamentals-files:1.0.0' published/workshop.yaml
+      - uses: actions/upload-artifact@v4
         with:
-          token: ${{secrets.GITHUB_TOKEN}}
+          name: kloudkode-deploy-1.0.0
+          path: published/
+          if-no-files-found: error

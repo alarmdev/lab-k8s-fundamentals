@@ -21,7 +21,7 @@ spec:
         runAsUser: 1001
       containers:
       - name: blog
-        image: ghcr.io/educates/lab-k8s-fundamentals-frontend:2.0
+        image: ghcr.io/alarmdev/kloudkode-lab-k8s-fundamentals-frontend:1.0.0
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -31,5 +31,11 @@ spec:
           seccompProfile:
             type: RuntimeDefault
           #@ end
+        env:
+        - name: DJANGO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              key: django-secret-key
+              name: blog-credentials
         ports:
         - containerPort: 8080

@@ -31,9 +31,10 @@ This should display:
 
 ```
 # Deployment blog, container blog
+# DJANGO_SECRET_KEY from secret blog-credentials
 ```
 
-which at this point indicates that no environment variables have been specified with the `deployment`.
+The existing Django signing-key reference may also be shown. The database connection variables are not yet configured.
 
 The way that the front end web application is implemented, it is expecting the following environment variables for a separate database.
 
@@ -65,19 +66,20 @@ From the output, you can see that the `DATABASE_HOST` environment variable would
 The database credentials could be added in a similar way, but for this application we already have those stored in the `secret` for the database. You can view the `secret` called `blog-credentials`:
 
 ```execute
-kubectl get secret/blog-credentials -o yaml
+kubectl describe secret/blog-credentials
 ```
 
-Within the output you will see the `data` section holding values:
+The following is an illustrative representation of the keys in the Secret (the describe command only displays their sizes):
 
 ```
 data:
   database-name: YmxvZw==
-  database-password: dG9wLXNlY3JldA==
+  database-password: <unique base64 value>
+  django-secret-key: <unique base64 value>
   database-user: YmxvZw==
 ```
 
-What you see aren't the actual values as they have been obfuscated using base64 encoding.
+What you see aren't the actual values as they have been encoded with base64, which is not encryption. Do not disclose real secret values.
 
 In order to use the same values, but not actually have to copy them, you can configure the `deployment` to inject the environment variables from the secret. To see how the configuration should look for this you can run:
 
