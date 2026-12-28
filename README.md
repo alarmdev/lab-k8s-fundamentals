@@ -1,3 +1,7 @@
+# KloudKode Kubernetes Fundamentals
+
+Custom workshop and application for KloudKode Labs, based on upstream 7.4 and the existing alarmdev fork. See [release and deployment guide](docs/KLOUDKODE.md).
+
 Lab - Kubernetes Fundamentals
 =============================
 

@@ -34,19 +34,9 @@ Then an email address:
 text: admin@example.com
 ```
 
-A password:
+Choose a unique, throwaway password for this session and enter it manually at the hidden prompt. Confirm it at the second prompt. Do not reuse a real password or paste it into the workshop notes.
 
-```terminal:input
-text: this-is-secret
-```
-
-and confirm the password:
-
-```terminal:input
-text: this-is-secret
-```
-
-A final thing this setup script will do is also load some initial posts.
+The setup command also loads the initial KloudKode welcome post without overwriting changes you have already made.
 
 Exit the interactive shell by running:
 
@@ -62,4 +52,4 @@ url: http://blog-{{session_namespace}}.{{ingress_domain}}
 
 and see the posts.
 
-You can also if you want click on the person icon at the top right of the page, and login with the credentials entered. This will allow you to enter additional posts.
+The sign-in function is optional. Only use it if your workshop blog is served with valid HTTPS. Never enter credentials over the plain HTTP exercise URL. The public page is enough to verify that the application is working.

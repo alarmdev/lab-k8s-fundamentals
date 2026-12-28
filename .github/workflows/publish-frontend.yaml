@@ -1,35 +1,23 @@
-name: Publish Frontend
-
+name: Validate KloudKode frontend
 on:
-  push:
-    branches:
-      - main
-
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  publish-frontend:
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out the repo
-        uses: actions/checkout@v2
-  
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v1
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v1
-
-      - name: Login to GitHub container registry
-        uses: docker/login-action@v1
-        with:
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-          registry: ghcr.io
-
-      - name: Build and push container image
-        uses: docker/build-push-action@v2
-        with:
-          context: projects/frontend
-          platforms: linux/amd64
-          tags: ghcr.io/${{github.repository}}-frontend:2.0
-          push: true
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          docker build -t kloudkode-blog:test projects/frontend
+          docker run --rm kloudkode-blog:test python manage.py check
+          docker run --rm kloudkode-blog:test python manage.py test
+          id=$(docker run -d -p 127.0.0.1:18080:8080 kloudkode-blog:test)
+          trap 'docker logs "$id"; docker rm -f "$id"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/ | grep -q 'Welcome to KloudKode'; then exit 0; fi
+            sleep 2
+          done
+          exit 1

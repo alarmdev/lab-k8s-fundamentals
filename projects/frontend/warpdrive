@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd /opt/app-root/src
+case "${1:-}" in
+  setup)
+    python manage.py bootstrap_blog
+    python manage.py createsuperuser
+    ;;
+  migrate)
+    python manage.py bootstrap_blog
+    ;;
+  *) echo "Usage: warpdrive setup | migrate" >&2; exit 2 ;;
+esac

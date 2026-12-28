@@ -1,0 +1,26 @@
+# Merge into the existing Educates installer values; do not apply as a Kubernetes resource.
+# Preserve other websiteStyling fields and any previously configured custom themes.
+websiteStyling:
+  trainingPortal:
+    style: |
+      .navbar.bg-dark { background-color: #0f172a !important; }
+      .btn-primary { background-color: #2563eb; border-color: #2563eb; }
+      .btn-primary:hover { background-color: #1d4ed8; border-color: #1d4ed8; }
+      body { font-family: system-ui, -apple-system, sans-serif; }
+    script: |
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!document.title.startsWith("KloudKode")) document.title = "KloudKode Labs | " + document.title;
+      });
+  workshopDashboard:
+    style: |
+      .navbar, .navbar.bg-primary { background-color: #0f172a !important; }
+      .btn-primary { background-color: #2563eb; border-color: #2563eb; }
+    script: |
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!document.title.startsWith("KloudKode")) document.title = "KloudKode Labs | " + document.title;
+      });
+  workshopInstructions:
+    style: |
+      body { font-family: system-ui, -apple-system, sans-serif; }
+      a { color: #2563eb; }
+      .btn-primary { background-color: #2563eb; border-color: #2563eb; }
